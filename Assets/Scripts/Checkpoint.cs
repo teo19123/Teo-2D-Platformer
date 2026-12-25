@@ -4,7 +4,11 @@ public class Checkpoint : MonoBehaviour
 {
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.TryGetComponent<PlayerRespawn>(out var player))
-            player.SetCheckpoint(transform.position);
+        PlayerRespawn player = other.GetComponent<PlayerRespawn>();
+
+        if (player != null)
+        {
+            player.SetCheckpoint(this);
+        }
     }
 }

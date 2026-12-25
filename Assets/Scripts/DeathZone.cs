@@ -4,7 +4,11 @@ public class DeathZone : MonoBehaviour
 {
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.TryGetComponent<PlayerRespawn>(out var player))
+        PlayerRespawn player = other.GetComponent<PlayerRespawn>();
+
+        if (player != null)
+        {
             player.Die();
+        }
     }
 }

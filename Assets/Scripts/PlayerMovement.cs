@@ -34,24 +34,38 @@ public class PlayerMovement : MonoBehaviour
     {
         object input = value.Get();
         if (input is Vector2 direction)
+        {
             moveInput = direction.x;
+        }
+        else if (input is float axis)
+        {
+            moveInput = axis;
+        }
         else
-            moveInput = input is float axis ? axis : 0f;
+        {
+            moveInput = 0f;
+        }
 
         if (moveInput != 0f)
+        {
             facingDirection = Mathf.Sign(moveInput);
+        }
     }
 
     public void OnJump(InputValue value)
     {
         if (value.isPressed)
+        {
             jumpPressed = true;
+        }
     }
 
     public void OnDash(InputValue value)
     {
         if (value.isPressed)
+        {
             dashPressed = true;
+        }
     }
 
     public void OnSprint(InputValue value)
@@ -62,16 +76,27 @@ public class PlayerMovement : MonoBehaviour
     private void FixedUpdate()
     {
         if (state == dashing && dashTimeLeft <= 0f)
+        {
             EndDash();
+        }
 
         if (state != dashing)
         {
-            state = IsGrounded() ? (PlayerState)grounded : airborne;
-            if (state == grounded)
+            // Landing gives the player another dash.
+            if (IsGrounded())
+            {
+                state = grounded;
                 canDash = true;
+            }
+            else
+            {
+                state = airborne;
+            }
 
             if (dashPressed && canDash)
+            {
                 StartDash();
+            }
         }
 
         body.linearVelocity = state.GetVelocity(this);
@@ -81,7 +106,8 @@ public class PlayerMovement : MonoBehaviour
 
     private bool IsGrounded()
     {
-        var floor = new ContactFilter2D();
+        // Only count surfaces supporting the player from below.
+        ContactFilter2D floor = new ContactFilter2D();
         floor.SetNormalAngle(45f, 135f);
         return body.IsTouching(floor);
     }
@@ -102,16 +128,29 @@ public class PlayerMovement : MonoBehaviour
         state = airborne;
     }
 
+    public void ResetRun()
+    {
+        state = airborne;
+        canDash = true;
+        facingDirection = 1f;
+        moveInput = 0f;
+        jumpPressed = false;
+        dashPressed = false;
+    }
+
     private void OnDisable()
     {
         if (state == dashing)
+        {
             EndDash();
+        }
 
         moveInput = 0f;
         jumpPressed = false;
         dashPressed = false;
     }
 
+    // Each state decides how fast the player moves for one physics step.
     private abstract class PlayerState
     {
         public abstract Vector2 GetVelocity(PlayerMovement player);
@@ -122,7 +161,12 @@ public class PlayerMovement : MonoBehaviour
         public override Vector2 GetVelocity(PlayerMovement player)
         {
             float x = player.moveInput * player.moveSpeed;
-            float y = player.jumpPressed ? player.jumpSpeed : player.body.linearVelocity.y;
+            float y = player.body.linearVelocity.y;
+            if (player.jumpPressed)
+            {
+                y = player.jumpSpeed;
+            }
+
             return new Vector2(x, y);
         }
     }
