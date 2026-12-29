@@ -1,13 +1,14 @@
 using System;
 using UnityEngine;
 
-public enum GameState { Start, Playing, GameOver }
+public enum GameState { Start, Playing, GameOver, Victory }
 
 public class GameManager : MonoBehaviour
 {
     [SerializeField] PlayerRespawn player;
     [SerializeField] ScoreManager score;
     [SerializeField] LivesManager lives;
+    [SerializeField] private LevelTimer timer;
     public GameState State { get; private set; }
     public event Action<GameState> StateChanged;
 
@@ -43,6 +44,7 @@ public class GameManager : MonoBehaviour
         score.ResetScore();
         lives.ResetLives();
         player.ResetPlayer(next == GameState.Playing);
+        timer.ResetTimer(next == GameState.Playing);
         State = next;
         if (StateChanged != null)
         {
@@ -64,11 +66,25 @@ public class GameManager : MonoBehaviour
         }
         else
         {
+            timer.StopTimer(false);
             State = GameState.GameOver;
             if (StateChanged != null)
             {
                 StateChanged.Invoke(State);
             }
+        }
+    }
+
+    public void CompleteLevel()
+    {
+        if (State != GameState.Playing || player.IsDead) return;
+
+        timer.StopTimer(true);
+        player.Freeze();
+        State = GameState.Victory;
+        if (StateChanged != null)
+        {
+            StateChanged.Invoke(State);
         }
     }
 

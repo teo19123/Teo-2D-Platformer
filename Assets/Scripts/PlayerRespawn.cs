@@ -55,7 +55,7 @@ public class PlayerRespawn : MonoBehaviour, IDamageable
         }
     }
 
-    void Freeze()
+    public void Freeze()
     {
         if (input != null)
         {
