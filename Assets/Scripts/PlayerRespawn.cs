@@ -5,12 +5,11 @@ using UnityEngine.InputSystem;
 using Unity.Cinemachine;
 
 [RequireComponent(typeof(PlayerMovement), typeof(Rigidbody2D))]
-public class PlayerRespawn : MonoBehaviour
+public class PlayerRespawn : MonoBehaviour, IDamageable
 {
     [SerializeField] CinemachineCamera playerCamera;
     [SerializeField, Min(0)] float delay = 0.3f;
     public event Action Died;
-    public event Action<Checkpoint> CheckpointReached;
     public bool IsDead { get; private set; }
     public Vector3 SpawnPoint { get; private set; }
     Vector3 startPoint;
@@ -34,10 +33,11 @@ public class PlayerRespawn : MonoBehaviour
             return;
         }
         SpawnPoint = checkpoint.transform.position;
-        if (CheckpointReached != null)
-        {
-            CheckpointReached.Invoke(checkpoint);
-        }
+    }
+
+    public void TakeDamage()
+    {
+        Die();
     }
 
     public void Die()

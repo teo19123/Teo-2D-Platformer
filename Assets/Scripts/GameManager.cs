@@ -15,14 +15,12 @@ public class GameManager : MonoBehaviour
     void OnEnable()
     {
         player.Died += HandleDeath;
-        player.CheckpointReached += score.AwardCheckpoint;
     }
 
     // Remove the listeners so enabling again cannot register them twice.
     void OnDisable()
     {
         player.Died -= HandleDeath;
-        player.CheckpointReached -= score.AwardCheckpoint;
     }
 
     void Start()
