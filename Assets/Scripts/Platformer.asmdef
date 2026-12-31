@@ -1,0 +1,8 @@
+{
+    "name": "Platformer",
+    "references": [
+        "Unity.InputSystem",
+        "Unity.Cinemachine",
+        "UnityEngine.UI"
+    ]
+}
