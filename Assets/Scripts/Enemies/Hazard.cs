@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public abstract class Enemy : MonoBehaviour
+public abstract class Hazard : MonoBehaviour
 {
     private EnemyPool pool;
     protected EnemySettings settings;
@@ -14,23 +14,28 @@ public abstract class Enemy : MonoBehaviour
         gameObject.SetActive(true);
     }
 
-    private void FixedUpdate()
+    protected virtual void Move()
+    {
+    }
+
+    protected void FixedUpdate()
     {
         Move();
     }
 
-    protected abstract void Move();
-
-    private void OnTriggerEnter2D(Collider2D other)
+    protected void OnTriggerEnter2D(Collider2D other)
     {
-        if (!gameObject.activeSelf) return;
+        Hit(other);
+    }
 
+    protected abstract void Hit(Collider2D other);
+
+    protected void DamagePlayer(Collider2D other)
+    {
         IDamageable target = other.GetComponent<IDamageable>();
-        if (target != null)
+        if (target != null && target.TakeDamage())
         {
-            // Return first because the last life can end the whole run.
             pool.ReturnEnemy(this);
-            target.TakeDamage();
         }
     }
 }

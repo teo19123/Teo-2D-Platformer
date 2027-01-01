@@ -1,8 +1,13 @@
 using UnityEngine;
 
-public class PatrolEnemy : Enemy
+public class Saw : Hazard
 {
     private int direction;
+
+    protected override void Hit(Collider2D other)
+    {
+        DamagePlayer(other);
+    }
 
     private void OnEnable()
     {

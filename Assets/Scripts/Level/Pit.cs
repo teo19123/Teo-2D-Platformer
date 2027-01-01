@@ -1,14 +1,13 @@
 using UnityEngine;
 
-public class DeathZone : MonoBehaviour
+public class Pit : Hazard
 {
-    void OnTriggerEnter2D(Collider2D other)
+    protected override void Hit(Collider2D other)
     {
         PlayerRespawn player = other.GetComponent<PlayerRespawn>();
-
         if (player != null)
         {
-            player.Die();
+            player.FallIntoPit();
         }
     }
 }

@@ -9,6 +9,9 @@ public class PlayerRespawn : MonoBehaviour, IDamageable
 {
     [SerializeField] CinemachineCamera playerCamera;
     [SerializeField, Min(0)] float delay = 0.3f;
+    [SerializeField, Min(0)] private float damageCooldown = 1.5f;
+    private float protectedUntil;
+
     public event Action Died;
     public bool IsDead { get; private set; }
     public Vector3 SpawnPoint { get; private set; }
@@ -35,8 +38,29 @@ public class PlayerRespawn : MonoBehaviour, IDamageable
         SpawnPoint = checkpoint.transform.position;
     }
 
-    public void TakeDamage()
+    public bool TakeDamage()
     {
+        if (IsDead || !body.simulated || Time.time < protectedUntil)
+        {
+            return false;
+        }
+
+        Die();
+        return true;
+    }
+
+    public void FallIntoPit()
+    {
+        if (IsDead || !body.simulated) return;
+
+        // Even while protected, the player must be moved out of the pit.
+        if (Time.time < protectedUntil)
+        {
+            Freeze();
+            PlacePlayer(true);
+            return;
+        }
+
         Die();
     }
 
@@ -71,6 +95,7 @@ public class PlayerRespawn : MonoBehaviour, IDamageable
     {
         // Cancel a pending respawn when returning to the menu.
         StopAllCoroutines();
+        protectedUntil = 0f;
         Freeze();
         SpawnPoint = startPoint;
         movement.ResetRun();
@@ -85,6 +110,7 @@ public class PlayerRespawn : MonoBehaviour, IDamageable
     IEnumerator RespawnAfterDelay()
     {
         yield return new WaitForSeconds(delay);
+        protectedUntil = Time.time + damageCooldown;
         PlacePlayer(true);
     }
 

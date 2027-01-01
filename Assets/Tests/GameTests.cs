@@ -74,14 +74,14 @@ public class GameTests
             Assert.AreEqual(5, pool.ActiveCount);
 
             Transform first = points.GetChild(0);
-            Enemy enemy = first.GetComponentInChildren<Enemy>();
+            Hazard enemy = first.GetComponentInChildren<Hazard>();
             Assert.IsNotNull(enemy);
             pool.ReturnEnemy(enemy);
             Assert.IsFalse(enemy.gameObject.activeSelf);
             Assert.AreEqual(4, pool.ActiveCount);
 
             pool.Spawn(first, settings);
-            Assert.AreSame(enemy, first.GetComponentInChildren<Enemy>());
+            Assert.AreSame(enemy, first.GetComponentInChildren<Hazard>());
             Assert.AreEqual(5, pool.ActiveCount);
         }
         finally

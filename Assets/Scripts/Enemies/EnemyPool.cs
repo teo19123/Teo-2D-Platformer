@@ -3,10 +3,10 @@ using UnityEngine;
 
 public class EnemyPool : MonoBehaviour
 {
-    [SerializeField] private Enemy patrolPrefab;
-    [SerializeField] private Enemy stationaryPrefab;
-    private Queue<Enemy> available = new Queue<Enemy>();
-    private List<Enemy> active = new List<Enemy>();
+    [SerializeField] private Hazard patrolPrefab;
+    [SerializeField] private Hazard stationaryPrefab;
+    private Queue<Hazard> available = new Queue<Hazard>();
+    private List<Hazard> active = new List<Hazard>();
 
     public int ActiveCount { get { return active.Count; } }
 
@@ -14,13 +14,13 @@ public class EnemyPool : MonoBehaviour
     {
         for (int i = 0; i < 5; i++)
         {
-            Enemy prefab = patrolPrefab;
+            Hazard prefab = patrolPrefab;
             if (i == 1 || i == 3)
             {
                 prefab = stationaryPrefab;
             }
 
-            Enemy enemy = Instantiate(prefab, transform);
+            Hazard enemy = Instantiate(prefab, transform);
             enemy.gameObject.SetActive(false);
             available.Enqueue(enemy);
         }
@@ -30,12 +30,12 @@ public class EnemyPool : MonoBehaviour
     {
         if (available.Count == 0) return;
 
-        Enemy enemy = available.Dequeue();
+        Hazard enemy = available.Dequeue();
         active.Add(enemy);
         enemy.Spawn(this, point, settings);
     }
 
-    public void ReturnEnemy(Enemy enemy)
+    public void ReturnEnemy(Hazard enemy)
     {
         if (!active.Remove(enemy)) return;
 
